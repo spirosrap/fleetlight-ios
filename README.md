@@ -1,0 +1,71 @@
+# Fleetlight for iPhone
+
+A native SwiftUI companion for the [Fleetlight](https://github.com/spirosrap/fleetlight-linux) fleet monitor: your computers' health, what needs attention, updates, scheduled jobs and recent events, read from an observer's phone feed. It is the iPhone sibling of [Fleetlight for Android](https://github.com/spirosrap/fleetlight-android) and reads the same feed.
+
+This repository is the public edition. It contains no fleet names, addresses, endpoint defaults, tailnet details, team identifiers or credentials.
+
+## Highlights
+
+- **Fleet**: an overview with one arc per computer round a light, how many are online, what needs attention, computers offline, updates and restarts waiting; agent quota for Codex, Claude and Cursor, with each window's reset time on a tap; watched websites; and a card for every computer with CPU, memory and disk, temperature, battery, who is using it, and its reachability over the last day by the hour. Problems come first. Search, and filter by issues, macOS or Linux.
+- **A computer's page**: what needs attention; CPU, memory, disk and swap with their sizes; temperature, battery and fan; system, kernel, uptime and network; activity; pressure; every mounted disk; the busiest and largest programs; crashes with what they were running, where they were started and how they ended; out-of-memory kills; scheduled jobs with their schedule, next run, last result and why a failed run failed; every tracked application with whether an update is on its way; Linux packages waiting and held back; services and failed units; memory and disk over the last day; recent events; and a share sheet summary.
+- **Scheduled jobs** (with Fleetlight for Linux 0.15 or newer): failing jobs across the fleet at the top of the Fleet tab, and every job on each computer's page.
+- **Updates**: the observer's software table in brief (not updating and why, on the way, waiting for a publisher, installed lately), updates in progress, and Linux packages and restarts per computer.
+- **Events**: problems, recoveries, crashes, installs and restarts grouped by day, with filters. Tap one to open the computer.
+- **Alerts**: with Alerts on, the app checks the feed in the background when iOS lets it and notifies you when a computer has a new problem, or when one that is normally always on goes offline. A laptop that sleeps never alerts for being away, numbers moving inside a problem do not repeat it, and the notification goes away once the computer is well. The rules are the Android app's.
+- **Home-screen widget** in three sizes, and on the lock screen: how many computers are online and which need attention, and with more room what is waiting, every computer by name with a dot for its state, agent quota, the busiest computer and the latest events. It says so when its figures are old.
+- Up to four HTTPS feed addresses (Linux or Mac observers). The app shows one live observer and moves to another only when that one stops answering or falls more than 150 seconds behind. The last good feed is kept, so the app opens with it and says how old it is.
+- Light, dark or system appearance in the Fleetlight palette.
+
+Fleetlight for iPhone is read-only: it cannot start updates or restarts.
+
+## Requirements
+
+- iOS 17 or newer.
+- An observer publishing the phone feed over HTTPS. With [Fleetlight for Linux](https://github.com/spirosrap/fleetlight-linux) turn on Settings › Monitoring › Publish a feed for the phone app and put a proxy in front, for example `tailscale serve --bg --set-path /fleetlight http://127.0.0.1:8787/fleetlight`. The address is then the computer's Tailscale HTTPS name followed by `/fleetlight/mobile-feed.json`, reachable while the iPhone's Tailscale is on.
+
+## Add a feed
+
+Open **Settings**, enter the complete HTTPS address and choose **Add and refresh**. HTTP addresses, addresses with a user name or password, and fragments are rejected.
+
+A link can propose addresses too. Repeat `endpoint` for fallbacks:
+
+```text
+fleetlight://configure?endpoint=https%3A%2F%2Fobserver.example%2Fmobile-feed.json
+```
+
+The app always asks before a proposed address is saved or contacted. No address is built into the app; addresses and the last feed stay on the iPhone.
+
+## Build and install
+
+Builds on a Mac with Xcode 16 or newer (made with Xcode 27). The project is generated from `project.yml` by [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`); the generated `Fleetlight.xcodeproj` is not kept in the repository.
+
+1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Apple developer team and a bundle identifier of your own. The widget gets `<bundle identifier>.widget` and both share the app group `group.<bundle identifier>`.
+2. Connect and unlock the iPhone, with Developer Mode on.
+3. Run `scripts/build-device.sh`. It generates the project, builds a signed release with automatic signing, and installs it.
+
+A free Apple ID (Personal Team) is enough: local notifications, background refresh, the widget and its app group all work. Apps signed by a free team stop opening after seven days and need building again, and a free team can have three of its apps on a device at a time.
+
+## Test
+
+The app's logic (reading the feed, choosing an observer, the alert rules, the widget's layout and the wording) lives in the `FleetlightCore` Swift package, which has no UI and builds on macOS, iOS and Linux:
+
+```sh
+cd FleetlightCore && swift test
+```
+
+The tests read `Fixtures/demo-feed.json`, the feed of Fleetlight for Linux's fictional demo fleet.
+
+## Privacy and security
+
+- Only HTTPS feed addresses, without credentials, are accepted; requests send no cookies and are not cached by the URL system.
+- Addresses, the last feed and the problems remembered for alerts are stored on the iPhone only, in the app's own storage and its app group shared with the widget.
+- `scripts/privacy-check.sh` refuses private addresses, home folders, tailnet names, Apple team identifiers and signing material in the repository.
+
+## Related projects
+
+- [Fleetlight for Linux](https://github.com/spirosrap/fleetlight-linux), the desktop dashboard and an observer that publishes the feed.
+- [Fleetlight for Android](https://github.com/spirosrap/fleetlight-android).
+
+## License
+
+MIT
