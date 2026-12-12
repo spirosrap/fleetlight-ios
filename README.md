@@ -6,11 +6,13 @@ This repository is the public edition. It contains no fleet names, addresses, en
 
 ## Screenshots
 
-The iPhone app shows a fictional fleet in dark and light mode. Select any screenshot for a closer look.
+Follow a failed backup from the fleet overview to the computer that needs attention, or browse recent events. These screenshots use a fictional fleet.
 
-| Fleet | Computer details | Events |
-| --- | --- | --- |
-| ![Four computers online, one failed scheduled job and the remaining agent quotas](docs/screenshots/fleet.png) | ![Home Server showing a failed backup, hourly reachability, CPU, memory and disk use](docs/screenshots/computer.png) | ![Events grouped by day, including software updates, a restart and a crash](docs/screenshots/events.png) |
+<p align="center">
+  <a href="docs/screenshots/fleet.png"><img src="docs/screenshots/fleet.png" width="32%" alt="Fleet overview with four computers online, a failed scheduled job and agent quotas"></a>
+  <a href="docs/screenshots/computer.png"><img src="docs/screenshots/computer.png" width="32%" alt="Home Server showing the failed backup, hourly reachability, CPU, memory and disk use"></a>
+  <a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="32%" alt="Events grouped by day, including updates, a restart and a crash"></a>
+</p>
 
 ## Highlights
 
