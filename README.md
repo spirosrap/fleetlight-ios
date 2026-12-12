@@ -4,6 +4,14 @@ A native SwiftUI companion for the [Fleetlight](https://github.com/spirosrap/fle
 
 This repository is the public edition. It contains no fleet names, addresses, endpoint defaults, tailnet details, team identifiers or credentials.
 
+## Screenshots
+
+The iPhone app shows a fictional fleet in dark and light mode. Select any screenshot for a closer look.
+
+| Fleet | Computer details | Events |
+| --- | --- | --- |
+| ![Four computers online, one failed scheduled job and the remaining agent quotas](docs/screenshots/fleet.png) | ![Home Server showing a failed backup, hourly reachability, CPU, memory and disk use](docs/screenshots/computer.png) | ![Events grouped by day, including software updates, a restart and a crash](docs/screenshots/events.png) |
+
 ## Highlights
 
 - **Fleet**: an overview with one arc per computer round a light, how many are online, what needs attention, computers offline, updates and restarts waiting; agent quota for Codex, Claude and Cursor, with each window's reset time on a tap; watched websites; and a card for every computer with CPU, memory and disk, temperature, battery, who is using it, and its reachability over the last day by the hour. Problems come first. Search, and filter by issues, macOS or Linux.
