@@ -107,6 +107,35 @@ struct AvailabilityStrip: View {
     }
 }
 
+extension Palette {
+    /// A system update's tone: green when up to date, blue while on its way, amber when it needs someone, grey otherwise.
+    static func system(_ tone: SystemUpdateTone) -> Color {
+        switch tone {
+        case .current: return good
+        case .ready: return away
+        case .needsYou: return attention
+        case .unknown: return .secondary
+        }
+    }
+}
+
+/// A computer's operating system and its update state, with a dot in the state's tone: "macOS 27.3 · Up to date".
+struct SystemStatusLine: View {
+    var release: String?
+    var update: SystemUpdate
+
+    var body: some View {
+        HStack(spacing: 6) {
+            StatusDot(color: Palette.system(update.tone), size: 7)
+            if let release { Text(release + " ·").foregroundStyle(.secondary) }
+            Text(update.status).foregroundStyle(Palette.system(update.tone)).layoutPriority(1)
+        }
+        .font(.caption)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct LabeledRow: View {
     var title: String
     var value: String

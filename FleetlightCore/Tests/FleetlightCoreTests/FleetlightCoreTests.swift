@@ -175,7 +175,8 @@ final class WordingTests: XCTestCase {
     }
 
     func testWidgetBodyFitsItsRoom() throws {
-        var summary = WidgetSummary.from(try FeedReader.parse(demoFeedData()))
+        let feed = try FeedReader.parse(demoFeedData())
+        var summary = WidgetSummary.from(feed, now: feed.generatedAt)
         summary.latest = ["21:00 · A · one", "20:00 · B · two"]
         summary.notes = ["1 computer has updates ready"]
         let roomy = summary.body(lines: 20, columns: 2)

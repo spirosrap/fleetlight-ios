@@ -56,7 +56,7 @@ private struct HostDetail: View {
                 StatusDot(color: Palette.of(host.state), size: 12)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Wording.state(host.state)).font(.headline)
-                    Text([host.operatingSystem, host.checkedAt.map { "checked " + Wording.ago($0) }]
+                    Text([host.systemRelease, host.checkedAt.map { "checked " + Wording.ago($0) }]
                         .compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -119,7 +119,8 @@ private struct HostDetail: View {
 
     private var system: some View {
         Section("System") {
-            if let os = host.operatingSystem { LabeledRow(title: "System", value: os) }
+            if let os = host.systemRelease { LabeledRow(title: "System", value: os) }
+            if let update = host.systemUpdate { SystemUpdateRow(update: update, mac: host.isMac) }
             if let kernel = host.kernel { LabeledRow(title: "Kernel", value: kernel) }
             if let architecture = host.architecture { LabeledRow(title: "Architecture", value: architecture) }
             if let uptime = host.uptimeSeconds { LabeledRow(title: "Up for", value: Wording.duration(Double(uptime))) }
@@ -352,12 +353,40 @@ private struct HostDetail: View {
 
     private var shareText: String {
         var lines = ["\(host.name): \(Wording.state(host.state))"]
-        if let os = host.operatingSystem { lines.append(os) }
+        if let os = host.systemLine ?? host.operatingSystem { lines.append(os) }
         if let cpu = host.cpuPercent, let memory = host.memoryPercent, let disk = host.diskPercent {
             lines.append("CPU \(cpu)% · memory \(memory)% · disk \(disk)%")
         }
         lines += host.warnings.map(\.title)
         lines.append("From \(feed.observer.name), \(Wording.ago(feed.generatedAt))")
         return lines.joined(separator: "\n")
+    }
+}
+
+/// The operating system's updates on a computer's page: what is waiting, who installs it, and when it was checked.
+private struct SystemUpdateRow: View {
+    var update: SystemUpdate
+    var mac: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Updates")
+                Spacer(minLength: 12)
+                Text(update.status).foregroundStyle(Palette.system(update.tone)).multilineTextAlignment(.trailing)
+            }
+            if let installer = update.installerLine(mac: mac) { Text(installer).font(.caption).foregroundStyle(.secondary) }
+            if let detail = update.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+            ForEach(update.items, id: \.self) { item in
+                Label(item, systemImage: "arrow.down.circle").font(.caption).foregroundStyle(.secondary)
+            }
+            if let restart = update.restartLine(mac: mac) {
+                Label(restart, systemImage: "arrow.clockwise.circle").font(.caption).foregroundStyle(.secondary)
+            }
+            if let checked = update.checkedAt {
+                Text("Checked " + Wording.ago(checked)).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

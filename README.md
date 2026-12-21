@@ -14,6 +14,13 @@ Follow a failed backup from the fleet overview to the computer that needs attent
   <a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="32%" alt="Events grouped by day, including updates, a restart and a crash"></a>
 </p>
 
+## What's new in 1.1
+
+- Every computer's operating system release, and whether the system has something to install, Macs included: for example "macOS 27.3 · Up to date", "Omarchy 4.6.1 · Omarchy 4.7.0 ready" or "macOS 27.3 · macOS 27.3.1 needs you". Green is up to date, blue is on its way (macOS or Fleetlight installs it, or a restart finishes it), amber needs you.
+- The fleet list shows it under each computer's name. A computer's page shows the release, what is waiting, who installs it, each update by name, whether a restart is needed and when it was checked.
+- The Updates tab has an Operating systems section: how many computers need a system install, then every computer, those with something to install first. Tap one to open it.
+- It needs an observer running Fleetlight for Linux 0.17 or Fleetlight for Mac 5.7 or newer. With an older observer the app shows the operating system as before.
+
 ## Highlights
 
 - **Fleet**: an overview with one arc per computer round a light, how many are online, what needs attention, computers offline, updates and restarts waiting; agent quota for Codex, Claude and Cursor, with each window's reset time on a tap; watched websites; and a card for every computer with CPU, memory and disk, temperature, battery, who is using it, and its reachability over the last day by the hour. Problems come first. Search, and filter by issues, macOS or Linux.
@@ -63,7 +70,7 @@ The app's logic (reading the feed, choosing an observer, the alert rules, the wi
 cd FleetlightCore && swift test
 ```
 
-The tests read `Fixtures/demo-feed.json`, the feed of Fleetlight for Linux's fictional demo fleet.
+The tests read `Fixtures/demo-feed.json`, the feed of Fleetlight for Linux's fictional demo fleet, and `Fixtures/system-updates-feed.json`, a fictional fleet as a Mac observer publishes it with one computer in every system update state.
 
 ## Privacy and security
 

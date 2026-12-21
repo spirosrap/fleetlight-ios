@@ -223,7 +223,10 @@ struct HostCard: View {
                     Spacer()
                     Pill(text: Wording.state(host.state), color: Palette.of(host.state))
                 }
-                Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let update = host.systemUpdate { SystemStatusLine(release: host.systemRelease, update: update) }
+                    if !subtitle.isEmpty { Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                }
                 if host.state == .attention, let detail = host.detail {
                     Text(detail).font(.caption).foregroundStyle(Palette.attention).lineLimit(3)
                 }
@@ -245,7 +248,8 @@ struct HostCard: View {
 
     private var subtitle: String {
         var parts: [String] = []
-        if let system = host.operatingSystem { parts.append(system) }
+        // With a system update, the release has a line of its own above.
+        if host.systemUpdate == nil, let system = host.operatingSystem { parts.append(system) }
         if !host.state.reachable, let checked = host.checkedAt { parts.append("checked " + Wording.ago(checked)) }
         if let temperature = host.cpuTemperatureCelsius { parts.append("\(temperature) °C") }
         if let battery = host.batteryPercent { parts.append("battery \(battery)%") }

@@ -66,7 +66,7 @@
   "accessIssues": 0,
   "slowConnections": 0,
   "alerts": 1,
-  "updatesAvailable": 0,
+  "updatesAvailable": 1,
   "restartRequired": 0
  },
  "hosts": [
@@ -267,7 +267,14 @@
     1.0,
     1.0,
     1.0
-   ]
+   ],
+   "systemUpdate": {
+    "release": "Arch Linux",
+    "state": "current",
+    "summary": "Up to date",
+    "detail": "Arch Linux \u00b7 0 package updates",
+    "checkedAt": "2026-12-06T19:52:40Z"
+   }
   },
   {
    "id": "studio",
@@ -413,7 +420,22 @@
     1.0,
     1.0,
     1.0
-   ]
+   ],
+   "systemUpdate": {
+    "release": "macOS 26.1",
+    "state": "available",
+    "automatic": true,
+    "installer": "macOS",
+    "count": 1,
+    "newRelease": "macOS 26.1.1",
+    "items": [
+     "macOS Tahoe 26.1.1"
+    ],
+    "restartRequired": true,
+    "summary": "macOS 26.1.1 \u00b7 macOS installs it",
+    "detail": "macOS Tahoe 26.1.1 \u00b7 restarts the Mac \u00b7 macOS installs it automatically",
+    "checkedAt": "2026-12-06T19:40:40Z"
+   }
   },
   {
    "id": "server",
@@ -603,7 +625,17 @@
     1.0,
     1.0,
     1.0
-   ]
+   ],
+   "systemUpdate": {
+    "release": "Arch Linux",
+    "state": "available",
+    "automatic": true,
+    "installer": "Fleetlight",
+    "count": 4,
+    "summary": "4 updates ready",
+    "detail": "Arch Linux \u00b7 4 package updates",
+    "checkedAt": "2026-12-06T19:52:40Z"
+   }
   },
   {
    "id": "lab",
@@ -793,45 +825,61 @@
     1.0,
     1.0,
     1.0
-   ]
+   ],
+   "systemUpdate": {
+    "release": "Arch Linux",
+    "state": "current",
+    "summary": "Up to date",
+    "detail": "Arch Linux \u00b7 0 package updates",
+    "checkedAt": "2026-12-06T19:52:40Z"
+   }
   }
  ],
  "linuxUpdates": [
   {
    "hostId": "local",
    "hostName": "This Computer",
-   "state": "unknown",
-   "detail": "Not checked yet",
+   "state": "current",
+   "detail": "0 package updates",
    "packageManager": "pacman",
    "availableCount": 0,
    "securityCount": 0,
    "snapCount": 0,
    "flatpakCount": 0,
-   "restartRequired": false
+   "restartRequired": false,
+   "checkedAt": "2026-12-06T19:52:40Z"
   },
   {
    "hostId": "server",
    "hostName": "Home Server",
-   "state": "unknown",
-   "detail": "Not checked yet",
+   "state": "available",
+   "detail": "4 package updates",
    "packageManager": "pacman",
-   "availableCount": 0,
+   "availableCount": 4,
    "securityCount": 0,
    "snapCount": 0,
    "flatpakCount": 0,
-   "restartRequired": false
+   "restartRequired": false,
+   "checkedAt": "2026-12-06T19:52:40Z",
+   "packages": [
+    "linux",
+    "mesa",
+    "openssl",
+    "curl"
+   ]
   },
   {
    "hostId": "lab",
    "hostName": "Lab Workstation",
-   "state": "unknown",
-   "detail": "Not checked yet",
+   "state": "current",
+   "detail": "0 package updates",
    "packageManager": "pacman",
    "availableCount": 0,
    "securityCount": 0,
    "snapCount": 0,
    "flatpakCount": 0,
-   "restartRequired": false
+   "restartRequired": false,
+   "checkedAt": "2026-12-06T19:52:40Z"
   }
  ],
  "incidents": [

@@ -159,6 +159,8 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
     public var stability: HostStability?
     public var applications: [HostApplication]
     public var scheduledJobs: [ScheduledJob]
+    /// The operating system release and what is waiting to be installed on it (Linux 0.17 and Mac 5.7 or newer).
+    public var systemUpdate: SystemUpdate?
     /// Share of checks that reached the computer in each hour of the last day; nil where nothing was checked.
     public var availability: [Double?]
 
@@ -169,7 +171,7 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
              cpuTemperatureCelsius, batteryPercent, batteryState, batteryTemperatureCelsius, fan, networkInterface,
              networkWireless, fullProbeMs, topProcess, restartRequired, fleetlightVersion, codexCliVersion, claudeCliVersion,
              failedUnitCount, failedUnits, services, warnings, presence, pressure, storage, topCpu, topMemory, stability,
-             applications, scheduledJobs, availability
+             applications, scheduledJobs, systemUpdate, availability
     }
 
     public init(from decoder: Decoder) throws {
@@ -227,6 +229,7 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
         stability = c.value(.stability)
         applications = c.list(.applications)
         scheduledJobs = c.list(.scheduledJobs)
+        systemUpdate = c.value(.systemUpdate)
         availability = (try? c.decodeIfPresent([Double?].self, forKey: .availability)) ?? []
     }
 

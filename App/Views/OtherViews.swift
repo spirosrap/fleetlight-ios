@@ -5,6 +5,7 @@ import FleetlightCore
 
 struct UpdatesView: View {
     @Environment(FleetStore.self) private var store
+    @Environment(Router.self) private var router
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,8 @@ struct UpdatesView: View {
                                 }
                             }
                         }
+                        let systems = SystemUpdates.ordered(feed.hosts)
+                        if !systems.isEmpty { operatingSystems(systems) }
                         if let software = feed.software {
                             groups("Not updating", software.stuckGroups, Palette.attention)
                             groups("On the way", software.readyGroups, Palette.good)
@@ -57,7 +60,7 @@ struct UpdatesView: View {
                                 }
                             }
                         }
-                        if feed.software == nil && feed.linuxUpdates.isEmpty {
+                        if feed.software == nil && feed.linuxUpdates.isEmpty && systems.isEmpty {
                             Text("This observer does not publish update details.").foregroundStyle(.secondary)
                         }
                     }
@@ -84,6 +87,35 @@ struct UpdatesView: View {
                 }
             }
             .padding(.vertical, 4)
+        }
+    }
+
+    /// Every computer's operating system, those with something to install first.
+    private func operatingSystems(_ hosts: [FleetHost]) -> some View {
+        Section("Operating systems") {
+            if let headline = SystemUpdates.headline(hosts) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(headline).font(.headline).foregroundStyle(Palette.system(SystemUpdates.tone(hosts)))
+                    if let breakdown = SystemUpdates.breakdown(hosts) { Text(breakdown).font(.callout).foregroundStyle(.secondary) }
+                }
+                .padding(.vertical, 2)
+            }
+            ForEach(hosts) { host in
+                if let update = host.systemUpdate {
+                    Button { router.open(host: host.id) } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(host.name).font(.subheadline.weight(.semibold))
+                            SystemStatusLine(release: host.systemRelease, update: update)
+                            if let note = update.note(mac: host.isMac) {
+                                Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
     }
 
