@@ -24,6 +24,7 @@ private struct HostDetail: View {
         List {
             header
             attention
+            watching
             resources
             system
             activity
@@ -87,6 +88,38 @@ private struct HostDetail: View {
                         Image(systemName: "bolt.horizontal.circle").foregroundStyle(Palette.attention)
                     }
                 }
+            }
+        }
+    }
+
+    /// What the observer has seen but not alerted for yet: a connection it is retrying, and problems still settling.
+    @ViewBuilder private var watching: some View {
+        if host.retrying || !host.settling.isEmpty {
+            Section {
+                if let retrying = host.retryingLine() {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(retrying)
+                            if let detail = host.reachability?.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                        }
+                    } icon: {
+                        Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(host.settling, id: \.self) { problem in
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(problem.title)
+                            if let seen = problem.seenFor(at: feed.generatedAt) { Text(seen).font(.caption).foregroundStyle(.secondary) }
+                        }
+                    } icon: {
+                        Image(systemName: "eye").foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("Watching")
+            } footer: {
+                if let hold = feed.holdSentence { Text(hold) }
             }
         }
     }
@@ -353,11 +386,13 @@ private struct HostDetail: View {
 
     private var shareText: String {
         var lines = ["\(host.name): \(Wording.state(host.state))"]
+        if let retrying = host.retryingLine() { lines.append(retrying) }
         if let os = host.systemLine ?? host.operatingSystem { lines.append(os) }
         if let cpu = host.cpuPercent, let memory = host.memoryPercent, let disk = host.diskPercent {
             lines.append("CPU \(cpu)% · memory \(memory)% · disk \(disk)%")
         }
         lines += host.warnings.map(\.title)
+        if let watching = host.watchingLine(at: feed.generatedAt) { lines.append(watching) }
         lines.append("From \(feed.observer.name), \(Wording.ago(feed.generatedAt))")
         return lines.joined(separator: "\n")
     }

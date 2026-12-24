@@ -30,7 +30,7 @@ struct FleetView: View {
                                 Text("No computers match").foregroundStyle(.secondary).frame(maxWidth: .infinity).padding()
                             }
                             ForEach(hosts) { host in
-                                NavigationLink(value: host.id) { HostCard(host: host) }.buttonStyle(.plain)
+                                NavigationLink(value: host.id) { HostCard(host: host, checkedAt: feed.generatedAt) }.buttonStyle(.plain)
                             }
                             ObserverFooter(feed: feed)
                         }
@@ -211,6 +211,8 @@ struct SitesCard: View {
 
 struct HostCard: View {
     var host: FleetHost
+    /// When the observer checked, for how long a problem still settling has been seen.
+    var checkedAt: Date
 
     var body: some View {
         HStack(spacing: 0) {
@@ -226,6 +228,11 @@ struct HostCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let update = host.systemUpdate { SystemStatusLine(release: host.systemRelease, update: update) }
                     if !subtitle.isEmpty { Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                    // Not problems yet: muted, and the computer keeps its tone.
+                    if let retrying = host.retryingLine() { Text(retrying).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                    if let watching = host.watchingLine(at: checkedAt) {
+                        Text(watching).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
                 }
                 if host.state == .attention, let detail = host.detail {
                     Text(detail).font(.caption).foregroundStyle(Palette.attention).lineLimit(3)

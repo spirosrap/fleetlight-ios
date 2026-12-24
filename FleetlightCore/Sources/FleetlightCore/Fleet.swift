@@ -115,7 +115,8 @@ public enum AlertPolicy {
     }
 
     /// What a computer's state says is wrong; nil when the feed cannot tell (not checked yet, or a computer that is
-    /// often away, such as a laptop asleep): its earlier problems are then neither new nor gone.
+    /// often away, such as a laptop asleep): its earlier problems are then neither new nor gone. Only the state and
+    /// warnings count: problems still settling and a computer retrying its connection are not problems yet.
     public static func problems(of host: FleetHost) -> HostProblems? {
         let lines: [String]
         switch host.state {
@@ -243,12 +244,13 @@ public enum FleetOverview {
 public enum EventFilter: String, CaseIterable, Sendable {
     case all = "All", problems = "Problems", crashes = "Crashes", installs = "Installs", restarts = "Restarts"
 
+    /// A brief event, a problem that cleared before it alerted, is shown under All only.
     public func includes(_ incident: FleetIncident) -> Bool {
         let kind = incident.kind.lowercased()
         switch self {
         case .all: return true
-        case .problems: return !Self.crashKinds.contains(kind) && !Self.installKinds.contains(kind) && !Self.restartKinds.contains(kind)
-            && !["info", "ok", "resolved"].contains(incident.severity.lowercased())
+        case .problems: return !incident.isBrief && !Self.crashKinds.contains(kind) && !Self.installKinds.contains(kind)
+            && !Self.restartKinds.contains(kind) && !["info", "ok", "resolved"].contains(incident.severity.lowercased())
         case .crashes: return Self.crashKinds.contains(kind)
         case .installs: return Self.installKinds.contains(kind)
         case .restarts: return Self.restartKinds.contains(kind)
@@ -409,7 +411,8 @@ public struct WidgetSummary: Sendable, Equatable {
         let hosts = feed.hosts.map { host in
             WidgetHost(name: host.name, tone: troubled.contains(host.id) ? "attention" : host.state.reachable ? "good" : "away")
         }
-        let recent = feed.incidents.filter { $0.startedAt <= now && now.timeIntervalSince($0.startedAt) <= 7 * 86400 }
+        // Brief events cleared before they alerted: on a widget, without their detail, they would read as problems.
+        let recent = feed.incidents.filter { !$0.isBrief && $0.startedAt <= now && now.timeIntervalSince($0.startedAt) <= 7 * 86400 }
             .sorted { $0.startedAt > $1.startedAt }.prefix(4)
             .map { incident -> String in
                 let day = calendar.isDate(incident.startedAt, inSameDayAs: now) ? "" : weekday(incident.startedAt, calendar) + " "

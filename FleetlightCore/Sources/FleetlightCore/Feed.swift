@@ -37,10 +37,13 @@ public struct MobileFeed: Decodable, Sendable {
     public var automaticUpdates: Bool?
     public var checkIntervalSeconds: Int?
     public var metricsWindowHours: Int?
+    /// How long a new problem must last before the observer alerts for it (Linux 0.18 and Mac 5.9 or newer); nil from
+    /// an older observer, which alerts right away.
+    public var alertHoldSeconds: Int?
 
     enum Keys: String, CodingKey {
         case schemaVersion, generatedAt, observer, summary, hosts, linuxUpdates, incidents, metrics, agents, sites, software,
-             jobs, automaticUpdates, checkIntervalSeconds, metricsWindowHours
+             jobs, automaticUpdates, checkIntervalSeconds, metricsWindowHours, alertHoldSeconds
     }
 
     public init(from decoder: Decoder) throws {
@@ -63,6 +66,7 @@ public struct MobileFeed: Decodable, Sendable {
         automaticUpdates = c.value(.automaticUpdates)
         checkIntervalSeconds = c.value(.checkIntervalSeconds)
         metricsWindowHours = c.value(.metricsWindowHours)
+        alertHoldSeconds = (c.value(.alertHoldSeconds) as Int?).flatMap { $0 >= 0 ? $0 : nil }
     }
 
     public func host(_ id: String) -> FleetHost? { hosts.first { $0.id == id } }
@@ -161,6 +165,11 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
     public var scheduledJobs: [ScheduledJob]
     /// The operating system release and what is waiting to be installed on it (Linux 0.17 and Mac 5.7 or newer).
     public var systemUpdate: SystemUpdate?
+    /// Problems the latest check saw that have not lasted the observer's alert hold yet; never alerted for.
+    public var settling: [SettlingProblem]
+    /// Set while the computer could not be reached for less than the alert hold; the rest of the entry is then its
+    /// last good check.
+    public var reachability: HostReachability?
     /// Share of checks that reached the computer in each hour of the last day; nil where nothing was checked.
     public var availability: [Double?]
 
@@ -171,7 +180,7 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
              cpuTemperatureCelsius, batteryPercent, batteryState, batteryTemperatureCelsius, fan, networkInterface,
              networkWireless, fullProbeMs, topProcess, restartRequired, fleetlightVersion, codexCliVersion, claudeCliVersion,
              failedUnitCount, failedUnits, services, warnings, presence, pressure, storage, topCpu, topMemory, stability,
-             applications, scheduledJobs, systemUpdate, availability
+             applications, scheduledJobs, systemUpdate, settling, reachability, availability
     }
 
     public init(from decoder: Decoder) throws {
@@ -230,6 +239,8 @@ public struct FleetHost: Decodable, Sendable, Identifiable {
         applications = c.list(.applications)
         scheduledJobs = c.list(.scheduledJobs)
         systemUpdate = c.value(.systemUpdate)
+        settling = c.list(.settling)
+        reachability = c.value(.reachability)
         availability = (try? c.decodeIfPresent([Double?].self, forKey: .availability)) ?? []
     }
 

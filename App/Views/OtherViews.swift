@@ -198,6 +198,7 @@ struct EventRow: View {
             Image(systemName: icon).foregroundStyle(color).frame(width: 22).padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text(showHost ? "\(incident.hostName) · \(incident.title)" : incident.title).font(.subheadline)
+                    .foregroundStyle(incident.isBrief ? .secondary : .primary)
                 if let detail = incident.detail, !detail.isEmpty {
                     Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(3)
                 }
@@ -210,6 +211,7 @@ struct EventRow: View {
 
     private var icon: String {
         switch incident.kind.lowercased() {
+        case "brief": return "bell.slash"
         case "crash", "crashed": return "xmark.octagon"
         case "install", "installed": return "arrow.down.circle"
         case "restart", "restarted": return "arrow.clockwise.circle"
@@ -219,8 +221,10 @@ struct EventRow: View {
         }
     }
 
+    /// A brief event, a problem that cleared before it alerted, is neither a problem nor a recovery: grey.
     private var color: Color {
         switch incident.kind.lowercased() {
+        case "brief": return .secondary
         case "recovered", "online", "cleared": return Palette.good
         case "install", "installed", "restart", "restarted": return Palette.away
         default: return incident.severity.lowercased() == "info" ? Palette.away : Palette.attention
@@ -273,6 +277,9 @@ struct SettingsView: View {
                 Section {
                     Toggle("Alert me about new problems", isOn: Binding(get: { store.alertsEnabled },
                                                                          set: { on in Task { await store.setAlerts(on) } }))
+                    if let hold = store.feed?.alertHoldLine {
+                        Label(hold, systemImage: "hourglass").font(.callout).foregroundStyle(.secondary)
+                    }
                 } header: {
                     Text("Alerts")
                 } footer: {

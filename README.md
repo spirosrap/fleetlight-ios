@@ -14,6 +14,14 @@ Follow a failed backup from the fleet overview to the computer that needs attent
   <a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="32%" alt="Events grouped by day, including updates, a restart and a crash"></a>
 </p>
 
+## What's new in 1.2
+
+- Alerts that wait. The observer holds a new problem back until it has lasted a few minutes (5 by default, set in Fleetlight on the observer), so a blip that clears on its own no longer brings a needs-attention and a healthy-again notification. Crashes and out-of-memory kills still alert at once.
+- Until then the fleet list shows it in grey under the computer, for example "Watching: Disk I/O stalled tasks 36% of the last minute · for 2 min", and a computer that does not answer reads "Retrying connection · since 18:20" and keeps its colour: it is not offline yet. A computer's page lists each problem being watched with how long it has been seen, and how long the observer waits before alerting.
+- A problem that cleared before it alerted is a grey brief event in Events, under All only. It never notifies and is not counted as a problem, here or on the widget.
+- Settings › Alerts says how long alerts wait, and on which observer that is set.
+- It needs an observer running Fleetlight for Linux 0.18 or Fleetlight for Mac 5.9 or newer. With an older observer the app alerts as before.
+
 ## What's new in 1.1
 
 - Every computer's operating system release, and whether the system has something to install, Macs included: for example "macOS 27.3 · Up to date", "Omarchy 4.6.1 · Omarchy 4.7.0 ready" or "macOS 27.3 · macOS 27.3.1 needs you". Green is up to date, blue is on its way (macOS or Fleetlight installs it, or a restart finishes it), amber needs you.
@@ -70,7 +78,7 @@ The app's logic (reading the feed, choosing an observer, the alert rules, the wi
 cd FleetlightCore && swift test
 ```
 
-The tests read `Fixtures/demo-feed.json`, the feed of Fleetlight for Linux's fictional demo fleet, and `Fixtures/system-updates-feed.json`, a fictional fleet as a Mac observer publishes it with one computer in every system update state.
+The tests read `Fixtures/demo-feed.json`, the feed of Fleetlight for Linux's fictional demo fleet; `Fixtures/system-updates-feed.json`, a fictional fleet as a Mac observer publishes it with one computer in every system update state; and `Fixtures/alert-hold-feed.json`, a fictional fleet while its observer holds alerts back, with problems still settling, computers retrying their connection and brief events.
 
 ## Privacy and security
 

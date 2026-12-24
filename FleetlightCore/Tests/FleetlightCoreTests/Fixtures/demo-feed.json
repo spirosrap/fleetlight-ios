@@ -48,6 +48,7 @@
  "jobs": [],
  "automaticUpdates": true,
  "checkIntervalSeconds": 60,
+ "alertHoldSeconds": 300,
  "schemaVersion": 1,
  "generatedAt": "2026-12-06T20:07:40Z",
  "metricsWindowHours": 24,
@@ -287,7 +288,7 @@
    "state": "online",
    "status": "online",
    "detail": "Root disk 43% used",
-   "checkedAt": "2026-12-06T20:07:40Z",
+   "checkedAt": "2026-12-06T20:05:40Z",
    "issueTypes": [],
    "health": 79,
    "fullProbeMs": 462,
@@ -435,6 +436,11 @@
     "summary": "macOS 26.1.1 \u00b7 macOS installs it",
     "detail": "macOS Tahoe 26.1.1 \u00b7 restarts the Mac \u00b7 macOS installs it automatically",
     "checkedAt": "2026-12-06T19:40:40Z"
+   },
+   "reachability": {
+    "state": "retrying",
+    "since": "2026-12-06T20:06:40Z",
+    "detail": "SSH connection unavailable"
    }
   },
   {
@@ -832,7 +838,13 @@
     "summary": "Up to date",
     "detail": "Arch Linux \u00b7 0 package updates",
     "checkedAt": "2026-12-06T19:52:40Z"
-   }
+   },
+   "settling": [
+    {
+     "title": "Disk I/O stalled tasks 36% of the last minute",
+     "since": "2026-12-06T20:05:40Z"
+    }
+   ]
   }
  ],
  "linuxUpdates": [
@@ -892,6 +904,26 @@
    "title": "Claude CLI 0.9.9 \u2192 1.0.0",
    "detail": "Home Server, This Computer, Studio Mac",
    "startedAt": "2026-12-06T17:13:40Z"
+  },
+  {
+   "id": "lab-brief-1796574760239",
+   "hostId": "lab",
+   "hostName": "Lab Workstation",
+   "kind": "brief",
+   "severity": "info",
+   "title": "Disk I/O stalled tasks 41% of the last minute",
+   "detail": "4 times, each cleared before it alerted",
+   "startedAt": "2026-12-06T16:32:40Z"
+  },
+  {
+   "id": "studio-brief-1796560720239",
+   "hostId": "studio",
+   "hostName": "Studio Mac",
+   "kind": "brief",
+   "severity": "info",
+   "title": "Briefly unreachable",
+   "detail": "Back after 1 min, before it alerted",
+   "startedAt": "2026-12-06T12:38:40Z"
   },
   {
    "id": "lab-installed-1796517460239",
